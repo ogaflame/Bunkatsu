@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>分割調剤計算表</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FEF7FF; --c-low:#F7F2FA; --c:#F3EDF7; --c-high:#ECE6F0;
+  --on:#1D1B20; --on-var:#49454F; --outline:#79747E; --outline-var:#CAC4D0;
+  --pri:#6750A4; --on-pri:#FFFFFF; --pri-c:#EADDFF; --on-pri-c:#21005D;
+  --err:#B3261E; --err-c:#F9DEDC; --on-err-c:#410E0B;
+  --sh1:0 1px 2px rgba(0,0,0,.30),0 1px 3px 1px rgba(0,0,0,.15);
+  --sh2:0 1px 2px rgba(0,0,0,.30),0 2px 6px 2px rgba(0,0,0,.15);
+}
+:root[data-theme="dark"]{
+  --bg:#141218; --c-low:#1D1B20; --c:#211F26; --c-high:#2B2930;
+  --on:#E6E0E9; --on-var:#CAC4D0; --outline:#938F99; --outline-var:#49454F;
+  --pri:#D0BCFF; --on-pri:#381E72; --pri-c:#4F378B; --on-pri-c:#EADDFF;
+  --err:#F2B8B5; --err-c:#8C1D18; --on-err-c:#F9DEDC;
+  --sh1:0 1px 3px 1px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.6);
+  --sh2:0 2px 6px 2px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--on);font-family:"Zen Maru Gothic",system-ui,sans-serif;line-height:1.6;transition:background .2s,color .2s}
+.num{font-family:"Nunito","Zen Maru Gothic",sans-serif;font-weight:800}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:var(--c);box-shadow:var(--sh1);position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:1.15rem;font-weight:700;display:flex;align-items:center;gap:8px}
+.ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.seg{display:inline-flex;border:1px solid var(--outline);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--on-var);font:inherit;font-size:.85rem;padding:6px 14px;cursor:pointer;display:flex;gap:4px;align-items:center}
+.seg button+button{border-left:1px solid var(--outline)}
+.seg button[aria-pressed="true"]{background:var(--pri-c);color:var(--on-pri-c);font-weight:700}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:16px}
+.note{background:var(--c-low);border-radius:16px;padding:14px 18px;font-size:.88rem;color:var(--on-var)}
+.note b{color:var(--on)}
+.card{background:var(--c-low);border-radius:24px;padding:20px;box-shadow:var(--sh1)}
+.card h2{margin:0 0 14px;font-size:1rem;display:flex;align-items:center;gap:8px}
+.card h2 .step{background:var(--pri);color:var(--on-pri);border-radius:999px;width:26px;height:26px;display:grid;place-items:center;font-size:.85rem}
+.row{display:grid;grid-template-columns:7.5em 1fr;gap:6px 12px;align-items:center;margin-bottom:12px}
+.row label{font-weight:700;font-size:.9rem}
+.inp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.inp span{font-size:.85rem;color:var(--on-var)}
+input{font:inherit;background:var(--c-high);color:var(--on);border:1px solid var(--outline-var);border-radius:12px;padding:10px 12px;min-width:0}
+input[type=number]{width:6em;text-align:right;font-family:"Nunito",sans-serif;font-weight:800;font-size:1.05rem}
+input[type=date]{font-family:"Nunito","Zen Maru Gothic",sans-serif;font-weight:600}
+input:focus{outline:2px solid var(--pri);border-color:var(--pri)}
+.result{background:var(--pri-c);color:var(--on-pri-c);border-radius:20px;padding:16px 18px;margin-top:6px;box-shadow:var(--sh2)}
+.result small{display:block;font-size:.8rem;opacity:.85}
+.big{font-size:1.9rem;line-height:1.3}
+.big .unit{font-family:"Zen Maru Gothic";font-weight:500;font-size:1rem;margin-left:4px}
+.dim{opacity:.55}
+.msg{margin-top:10px;background:var(--err-c);color:var(--on-err-c);border-radius:12px;padding:8px 12px;font-size:.85rem}
+.msg:empty{display:none}
+.sentence{margin:8px 0 0;font-size:.9rem}
+.actions{display:flex;justify-content:flex-end}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--outline);background:transparent;color:var(--pri);border-radius:999px;font:inherit;font-weight:700;padding:8px 20px;cursor:pointer}
+.btn:hover{background:var(--c-high)}
+@media(max-width:480px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 20.5a5 5 0 0 1-7-7l10-10a5 5 0 0 1 7 7z"/><path d="M8.5 8.5l7 7"/></svg>分割調剤計算表</h1>
+  <div class="seg" role="group" aria-label="テーマ">
+    <button id="tLight" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>ライト</button>
+    <button id="tDark" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>ダーク</button>
+  </div>
+</header>
+
+<main>
+  <div class="note">
+    分割調剤した際に、<b>いつまでに来局すればよいか</b>と、<b>2回目の来局時に何日分渡せばよいか</b>を計算します。<br>
+    処方日・処方日数・調剤済み日数を入力してください。有効期限が4日以外の場合は、日数を変更してください。
+  </div>
+
+  <section class="card">
+    <h2><span class="step num">1</span>処方内容の入力</h2>
+    <div class="row"><label for="presc">処方日</label>
+      <div class="inp"><input type="date" id="presc"><span>に処方されました。</span></div></div>
+    <div class="row"><label for="valid">有効期限</label>
+      <div class="inp"><input type="number" id="valid" min="0" inputmode="numeric" value="4"><span>日間の有効期限です。</span></div></div>
+    <div class="row"><label for="days">処方日数</label>
+      <div class="inp"><input type="number" id="days" min="0" inputmode="numeric"><span>日分の処方がでています。</span></div></div>
+    <div class="row"><label for="done">調剤済み日数</label>
+      <div class="inp"><input type="number" id="done" min="0" inputmode="numeric"><span>日分お試し、お先にお渡ししました。</span></div></div>
+
+    <div class="result">
+      <small>次回来局推奨日</small>
+      <div class="big num" id="next">—</div>
+      <p class="sentence" id="nextSentence">までに来局ください。</p>
+    </div>
+    <div class="msg" id="msg1"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="step num">2</span>2回目来局時</h2>
+    <div class="row"><label for="visit">2回目来局日</label>
+      <div class="inp"><input type="date" id="visit"><span>にきていただいたので、</span></div></div>
+
+    <div class="result">
+      <small>お渡し日数</small>
+      <div class="big num"><span id="give">—</span><span class="unit">日分</span></div>
+      <p class="sentence">日分のお渡しです。</p>
+    </div>
+    <div class="msg" id="msg2"></div>
+  </section>
+
+  <div class="actions"><button class="btn" id="reset" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>リセット</button></div>
+</main>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const WD=["日","月","火","水","木","金","土"];
+  const KEY="standford_theme";
+
+  /* ---- theme ---- */
+  function setTheme(t){
+    document.documentElement.setAttribute("data-theme",t);
+    $("tLight").setAttribute("aria-pressed",t==="light");
+    $("tDark").setAttribute("aria-pressed",t==="dark");
+    try{localStorage.setItem(KEY,t)}catch(e){}
+  }
+  let init="light";
+  try{init=localStorage.getItem(KEY)||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}
+  setTheme(init==="dark"?"dark":"light");
+  $("tLight").onclick=()=>setTheme("light");
+  $("tDark").onclick=()=>setTheme("dark");
+
+  /* ---- date helpers (local, no TZ drift) ---- */
+  const parse=s=>{ if(!s) return null; const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d); };
+  const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+  const diffDays=(a,b)=>Math.round((a-b)/86400000);
+  const fmt=d=>`${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`;
+  const num=id=>{const v=$(id).value; return v===""?null:Number(v);};
+
+  function calc(){
+    const presc=parse($("presc").value), visit=parse($("visit").value);
+    const valid=num("valid")??4, days=num("days"), done=num("done")??0;
+    const m1=[], m2=[];
+
+    /* 次回来局推奨日 = 処方日 + 有効期限 + 調剤済み日数 */
+    if(presc){
+      const next=addDays(presc,valid+done);
+      $("next").textContent=fmt(next);
+      $("next").classList.remove("dim");
+      $("nextSentence").textContent=`${fmt(next)} までに来局ください。`;
+    }else{
+      $("next").textContent="—";
+      $("nextSentence").textContent="処方日を入力してください。";
+    }
+    if(days!==null && done>days) m1.push("調剤済み日数が処方日数を超えています。");
+
+    /* お渡し日数 = min(処方日数−調剤済み, (有効期限+処方日数)−(2回目来局日−処方日)) */
+    let give=null;
+    if(visit && presc && days!==null){
+      const remain=days-done;
+      const limit=(valid+days)-diffDays(visit,presc);
+      give=Math.min(remain,limit);
+      if(diffDays(visit,presc)<0){ m2.push("2回目来局日が処方日より前になっています。"); give=null; }
+      else if(give<=0){ m2.push("有効期限を過ぎているため、お渡しできる日数がありません。"); give=0; }
+      else if(limit<remain) m2.push(`有効期限の関係で、残り ${remain} 日分のうち ${give} 日分までのお渡しとなります。`);
+    }else if(visit && (!presc||days===null)){
+      m2.push("上の処方内容（処方日・処方日数）を入力してください。");
+    }
+    $("give").textContent=give===null?"—":give;
+    $("msg1").textContent=m1.join(" ");
+    $("msg2").textContent=m2.join(" ");
+  }
+
+  ["presc","valid","days","done","visit"].forEach(id=>$(id).addEventListener("input",calc));
+  $("reset").onclick=()=>{
+    ["presc","days","done","visit"].forEach(id=>$(id).value="");
+    $("valid").value=4; calc();
+  };
+  calc();
+})();
+</script>
+</body>
+</html>
