@@ -58,6 +58,7 @@ input:focus{outline:2px solid var(--pri);border-color:var(--pri)}
 .dim{opacity:.55}
 .msg{margin-top:10px;background:var(--err-c);color:var(--on-err-c);border-radius:12px;padding:8px 12px;font-size:.85rem}
 .msg:empty{display:none}
+.msg.info{background:var(--pri-c);color:var(--on-pri-c)}
 .sentence{margin:8px 0 0;font-size:.9rem}
 .actions{display:flex;justify-content:flex-end}
 .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--outline);background:transparent;color:var(--pri);border-radius:999px;font:inherit;font-weight:700;padding:8px 20px;cursor:pointer}
@@ -114,10 +115,13 @@ input:focus{outline:2px solid var(--pri);border-color:var(--pri)}
       <div class="big num" id="next">—</div>
       <p class="sentence" id="nextSentence">処方日を入力してください。</p>
     </div>
+    <div class="grid2" style="margin-top:14px">
+      <div class="fld"><label for="visit2">2回目来局日</label><input type="date" id="visit2"></div>
+    </div>
     <div class="result">
       <small>お渡し日数</small>
       <div class="big num"><span id="give">—</span><span class="unit">日分</span></div>
-      <p class="sentence">日分のお渡しです。</p>
+      <p class="sentence" id="giveSentence">2回目来局日を入力すると、推奨日を過ぎた場合のお渡し日数も確認できます。</p>
     </div>
     <div class="msg" id="msg2"></div>
   </section>
@@ -179,19 +183,38 @@ input:focus{outline:2px solid var(--pri);border-color:var(--pri)}
       else if(elapsed>=5) m1.push(`処方箋使用期限が切れています。（処方日を含めて ${elapsed} 日経過）`);
     }
 
-    /* お渡し日数 = 処方日数 − 調剤済み日数 */
-    let give=null;
+    /* お渡し日数 = min(処方日数 − 調剤済み日数, 処方日数 − (2回目来局日 − 来局日))
+       推奨日までに来局 → 残り全部 / 推奨日を過ぎた分だけ日数が減る */
+    const visit2=parse($("visit2").value);
+    let give=null, info=false;
     if(visit && days!==null){
-      give=Math.max(days-done,0);
+      const remain=Math.max(days-done,0);
+      if(!visit2){
+        give=remain;
+        $("giveSentence").textContent="推奨日までに来局された場合のお渡し日数です。2回目来局日を入力すると、推奨日を過ぎた場合も確認できます。";
+      }else if(diffDays(visit2,visit)<0){
+        m2.push("2回目来局日が来局日より前になっています。");
+        $("giveSentence").textContent="";
+      }else{
+        const late=diffDays(visit2,addDays(visit,done));   /* 推奨日からの超過日数 */
+        const limit=days-diffDays(visit2,visit);
+        give=Math.max(Math.min(remain,limit),0);
+        $("giveSentence").textContent=`${fmt(visit2)} に来局されたので、${give} 日分のお渡しです。`;
+        if(give===0) m2.push("処方日数分の期間が過ぎているため、お渡しできる日数がありません。");
+        else if(late>0){ m2.push(`推奨日を ${late} 日過ぎています。${remain} 日分のうち ${give} 日分までのお渡しになります。`); info=true; }
+      }
+    }else{
+      $("giveSentence").textContent="来局日と処方日数を入力してください。";
     }
     $("give").textContent=give===null?"—":give;
+    $("msg2").className="msg"+(info?" info":"");
     $("msg1").textContent=m1.join(" ");
     $("msg2").textContent=m2.join(" ");
   }
 
-  ["presc","days","done","visit"].forEach(id=>$(id).addEventListener("input",calc));
+  ["presc","days","done","visit","visit2"].forEach(id=>$(id).addEventListener("input",calc));
   $("reset").onclick=()=>{
-    ["presc","days","done","visit"].forEach(id=>$(id).value="");
+    ["presc","days","done","visit","visit2"].forEach(id=>$(id).value="");
     calc();
   };
   calc();
