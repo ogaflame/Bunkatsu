@@ -37,7 +37,7 @@ header h1{margin:0;font-size:1.05rem;white-space:nowrap;font-weight:700;display:
 main{max-width:640px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:16px}
 .note{background:var(--c-low);border-radius:16px;padding:14px 18px;font-size:.88rem;color:var(--on-var)}
 .note b{color:var(--on)}
-.card{background:var(--c-low);border-radius:24px;padding:20px;box-shadow:var(--sh1)}
+.card{min-width:0;background:var(--c-low);border-radius:24px;padding:20px;box-shadow:var(--sh1)}
 .card h2{margin:0 0 14px;font-size:1rem;display:flex;align-items:center;gap:8px}
 .card h2 .step{background:var(--pri);color:var(--on-pri);border-radius:999px;width:26px;height:26px;display:grid;place-items:center;font-size:.85rem}
 .row{display:grid;grid-template-columns:7.5em 1fr;gap:6px 12px;align-items:center;margin-bottom:12px}
@@ -69,6 +69,24 @@ input:focus{outline:2px solid var(--pri);border-color:var(--pri)}
 .fld label{font-weight:700;font-size:.9rem}
 .fld input[type=date]{width:100%;min-width:0;-webkit-appearance:none;appearance:none;text-align:left;min-height:46px}
 .linkhint{margin:0 0 12px;background:var(--pri-c);color:var(--on-pri-c);border-radius:12px;padding:8px 12px;font-size:.84rem}
+.screen{overflow-x:auto;border-radius:12px;border:1px solid var(--outline-var);margin:0 0 12px;background:var(--c)}
+.screen table{border-collapse:collapse;width:100%;font-size:.74rem;table-layout:auto}
+.screen td.cd{font-size:.66rem;white-space:nowrap}
+.screen td.u{white-space:nowrap;text-align:right}
+.screen .tg{display:inline-block;font-size:.66rem;border:1px solid currentColor;border-radius:4px;padding:0 3px;margin-right:4px;opacity:.8}
+.screen th{background:var(--c-high);font-weight:700;padding:5px 5px;text-align:left;white-space:nowrap;color:var(--on-var)}
+.screen td{padding:5px 5px;border-top:1px solid var(--outline-var);vertical-align:top}
+.screen td.mk{width:2.2em;padding-left:2px;padding-right:2px;font-weight:800;color:var(--pri);white-space:nowrap;text-align:center}
+.screen td.n{text-align:right;font-family:"Nunito",sans-serif;font-weight:800;white-space:nowrap}
+.screen td.sub{text-align:left;padding-left:18px;color:var(--on-var)}
+.screen tr.hl td{background:var(--pri-c);color:var(--on-pri-c)}
+.screen tr.hl td.mk{color:var(--on-pri-c)}
+.screen tr.hl td.n{outline:2px solid var(--pri);outline-offset:-2px;border-radius:4px}
+.dimv{opacity:.55}
+.cap{font-size:.74rem;color:var(--on-var);margin:-6px 0 12px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:.85rem;margin:0 0 14px;cursor:pointer}
+.chk input{width:1.15em;height:1.15em;padding:0;margin-top:.25em;accent-color:var(--pri);flex:none}
+.onept{background:var(--pri-c);color:var(--on-pri-c);border-radius:14px;padding:10px 14px;font-size:.86rem;margin-bottom:12px}
 .tabs{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
 .tabs .seg{align-self:flex-start;max-width:100%}
 .ex{background:var(--c);border-radius:14px;padding:10px 14px;font-size:.84rem;color:var(--on-var);margin-bottom:12px}
@@ -161,19 +179,31 @@ input:focus{outline:2px solid var(--pri);border-color:var(--pri)}
   </section>
 
   <section class="card">
-    <h2><span class="step num">3</span>レセコン入力方法（後発医薬品お試し）</h2>
-    <p class="linkhint">計算表の入力・結果が、手順内の日数（<b>今回分の投与日数</b>・<b>前回までの投与日数</b>）に自動で反映されます。</p>
+    <h2><span class="step num">3</span><span id="rtitle">レセコン入力方法</span></h2>
+    <div class="tabs"><div class="seg" id="segMode" role="group" aria-label="分割の種類"></div></div>
+    <p class="linkhint" id="linkhint"></p>
     <div class="tabs">
       <div class="seg" id="segForm" role="group" aria-label="剤型"></div>
       <div class="seg" id="segTimes" role="group" aria-label="来局回"></div>
+    </div>
+    <div id="ishiParams" hidden>
+      <div class="grid2">
+        <div class="fld"><label for="dtotal">処方日数（総数）</label><div class="inp"><input type="number" id="dtotal" min="0" inputmode="numeric"><span>日分</span></div></div>
+        <div class="fld"><label for="dn">分割指示回数</label><div class="inp"><input type="number" id="dn" min="1" inputmode="numeric"><span>回</span></div></div>
+      </div>
+      <div class="grid2">
+        <div class="fld" id="dkFld"><label for="dk">今回の分割回</label><div class="inp"><input type="number" id="dk" min="2" inputmode="numeric"><span>回目</span></div></div>
+        <div class="fld"><label for="dcur">今回分の投与日数</label><div class="inp"><input type="number" id="dcur" min="0" inputmode="numeric"><span>日分</span></div></div>
+      </div>
+      <label class="chk" id="donly2Wrap"><input type="checkbox" id="donly2"><span>当薬局での初回受付が分割2回目以降（他の薬局で1回目の分割調剤済）</span></label>
     </div>
     <div id="receBody"></div>
     <ul class="notes">
       <li id="noteDays"><strong>分割調剤済日数</strong>（剤型コード：390）を入力することで、分割調剤時の内服薬調剤料・調剤管理料が計算されます。</li>
       <li id="noteKanri"><strong>調剤管理料</strong>：今回の調剤管理料 ＝ 全体の調剤管理料 − 前回までに算定した調剤管理料。3回目も同様で、3回に分割した場合の「前回まで」は1回目と2回目の合算です。</li>
-      <li><strong>注意</strong>：調製料が4つ以上算定されてしまう場合は、調製料が不要となるものに「調製料・調剤管理料算定禁止用マスタ」を入力してください。</li>
+      <li id="noteChu"><strong>注意</strong>：調製料が4つ以上算定されてしまう場合は、調製料が不要となるものに「調製料・調剤管理料算定禁止用マスタ」を入力してください。</li>
     </ul>
-    <p class="src">出典：ウィーメックス株式会社 ナレッジ No.36621「分割調剤（後発）の処方箋を入力したい」（更新 2023/09/05）</p>
+    <p class="src" id="srcline"></p>
   </section>
 
   <div class="actions"><button class="btn" id="reset" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>リセット</button></div>
@@ -206,52 +236,141 @@ input:focus{outline:2px solid var(--pri);border-color:var(--pri)}
   const num=id=>{const v=$(id).value; return v===""?null:Number(v);};
 
   /* ---- レセコン入力方法 ---- */
-  const live={give2:null,done:null,give3:null,prev3:null,prevText:""};
+  const live={give2:null,done:null,give3:null,prev3:null,prevText:"",days:null};
   const lv=(v,suffix,fallback)=>v===null||isNaN(v)?fallback:`${v}${suffix}`;
-  const RECE={
+  const CIRC=["","①","②","③","④"];
+  const dv=(x,dim)=>dim?`<span class="dimv">${x}</span>`:x;
+  const q=v=>v===null||v===undefined?"○":v;
+
+  /* 画面イメージ: [略称,種別,名称,使用量,回数,{h:[手順番号],sub}] */
+  function mock(rows){
+    const body=rows.map(r=>{
+      const o=r[5]||{}, h=o.h||[];
+      const mk=h.map(x=>x==="P"?"★":CIRC[x]).join("");
+      if(o.sub) return `<tr><td class="mk"></td><td></td><td class="sub" colspan="3">${r[2]}</td></tr>`;
+      const tag=r[1]?`<span class="tg">${r[1]}</span>`:"";
+      return `<tr class="${h.length?"hl":""}"><td class="mk">${mk}</td><td class="cd">${r[0]}</td><td>${tag}${r[2]}</td><td class="u">${r[3]}</td><td class="n">${r[4]}</td></tr>`;
+    }).join("");
+    return `<div class="screen"><table><thead><tr><th></th><th>略称</th><th>名称</th><th>使用量</th><th>回数</th></tr></thead><tbody>${body}</tbody></table></div><p class="cap">レセコン画面のイメージです（金額欄は省略。薬品名などは例）。色の付いた行が、下の手順の番号に対応します。</p>`;
+  }
+  const doc=["","医師","○○ ○○／○○科","","1"];
+  const SUB=(t)=>["","",t,"","",{sub:1}];
+
+  const TRIAL={
     naifuku:{label:"内服薬",
-      ex:"",
-      t1:{note:"",steps:["<b>代替薬入力</b>で、処方薬を後発医薬品へ変更します。"]},
+      t1:{note:"",steps:["<b>代替薬入力</b>で、処方薬を後発医薬品へ変更します。"],
+        rows:()=>{const c=q(live.done);return [
+          ["SYS01","","調剤基本料","","1"],["SYS07","","服薬管理指導料","","1"],doc,
+          ["","内服","後発医薬品名 ［処方薬］先発医薬品名","○ 錠",c,{h:[1]}],SUB("用法（例：分2 朝夕食後服用）"),
+          ["SYS11","","内服薬調製料","",c],["SYS370","","調剤管理料1","",c]];}},
       t2:{note:"処方日は、1回目来局時に入力した処方日にします。",steps:[
         "調剤基本料を<b>「調剤基本料 分割調剤（後発）」</b>に変更します。",
         "<b>「服薬管理指導料」</b>を入力します。",
         ()=>`処方入力時、服用日数は<b>今回分の投与日数（${lv(live.give2,"日分","例：4日分")}）</b>を入力します。`,
-        ()=>`1剤ごとに<b>「分割調剤済日数」</b>を入力し、回数は<b>前回までの投与日数（${lv(live.done,"日分","例：3日分")}）</b>を入力します。`]},
+        ()=>`1剤ごとに<b>「分割調剤済日数」</b>を入力し、回数は<b>前回までの投与日数（${lv(live.done,"日分","例：3日分")}）</b>を入力します。`],
+        rows:()=>{const g=q(live.give2);return [
+          ["SYS100A","","調剤基本料 分割調剤（後発）","","1",{h:[1,2]}],["SYS07","","服薬管理指導料","","1",{h:[1,2]}],doc,
+          ["","内服","薬品名","○ 錠",g,{h:[3]}],SUB("用法（例：分2 朝夕食後服用）"),
+          ["SYS11","","内服薬調製料","",g],["SYS60","","分割調剤済日数","",q(live.done),{h:[4]}]];}},
       t3:{note:"処方日は、1回目来局時に入力した処方日にします。",steps:[
         "調剤基本料、服薬管理指導料は<b>入力しません</b>。",
         ()=>`処方入力時、服用日数は<b>今回分の投与日数（${lv(live.give3,"日分","例：7日分")}）</b>を入力します。`,
-        ()=>`1剤ごとに<b>「分割調剤済日数」</b>を入力し、回数は<b>前回までの投与日数（${live.prev3!==null?live.prevText:"例：7日分＝3+4"}）</b>を入力します。`]}},
+        ()=>`1剤ごとに<b>「分割調剤済日数」</b>を入力し、回数は<b>前回までの投与日数（${live.prev3!==null?live.prevText:"例：7日分＝3+4"}）</b>を入力します。`],
+        rows:()=>{const g=q(live.give3);return [
+          doc,["","内服","薬品名","○ 錠",g,{h:[2]}],SUB("用法（例：分2 朝夕食後服用）"),
+          ["SYS11","","内服薬調製料","",g],["SYS60","","分割調剤済日数","",live.prev3!==null?live.prev3:"○",{h:[3]}]];}}},
     gaiyo:{label:"外用薬",
-      ex:"",
-      t1:{note:"",steps:["<b>代替薬入力</b>で、処方薬を後発医薬品へ変更します。"]},
+      t1:{note:"",steps:["<b>代替薬入力</b>で、処方薬を後発医薬品へ変更します。"],
+        rows:()=>[["SYS01","","調剤基本料","","1"],["SYS07","","服薬管理指導料","","1"],doc,
+          ["","外用","後発医薬品名 ［処方薬］先発医薬品名","1 瓶","1",{h:[1]}],SUB("用法（例：1日2回 点眼）"),
+          ["SYS21","","外用薬調製料","","1"],["SYS380","","調剤管理料2","","1"]]},
       t2:{note:"処方日は、1回目来局時に入力した処方日にします。",steps:[
         "調剤基本料を<b>「調剤基本料 分割調剤（後発）」</b>に変更します。",
         "<b>「服薬管理指導料」</b>を入力します。",
         "処方入力時、服用日数は<b>「1回」</b>を入力します。",
-        "1剤ごとに<b>「分割調剤済日数」</b>を入力し、回数は<b>「1回」</b>を入力します。"]},
+        "1剤ごとに<b>「分割調剤済日数」</b>を入力し、回数は<b>「1回」</b>を入力します。"],
+        rows:()=>[["SYS100A","","調剤基本料 分割調剤（後発）","","1",{h:[1,2]}],["SYS07","","服薬管理指導料","","1",{h:[1,2]}],doc,
+          ["","外用","薬品名","1 瓶","1",{h:[3]}],SUB("用法（例：1日2回 点眼）"),
+          ["SYS21","","外用薬調製料","","1"],["SYS60","","分割調剤済日数","","1",{h:[4]}]]},
       t3:{note:"処方日は、1回目来局時に入力した処方日にします。",steps:[
         "調剤基本料、服薬管理指導料は<b>入力しません</b>。",
         "処方入力時、服用日数は<b>「1回」</b>を入力します。",
-        "1剤ごとに<b>「分割調剤済日数」</b>を入力し、回数は<b>「1回」</b>を入力します。"]}}
+        "1剤ごとに<b>「分割調剤済日数」</b>を入力し、回数は<b>「1回」</b>を入力します。"],
+        rows:()=>[doc,["","外用","薬品名","1 瓶","1",{h:[2]}],SUB("用法（例：1日2回 点眼）"),
+          ["SYS21","","外用薬調製料","","1"],["SYS60","","分割調剤済日数","","1",{h:[3]}]]}}
   };
-  const TIMES=[["t1","1回目"],["t2","2回目"],["t3","3回目以降"]];
-  let rForm="naifuku", rTimes="t1";
+
+  const MODES=[["trial","後発医薬品お試し"],["ishi","医師指示分割"]];
+  const TIMES_TRIAL=[["t1","1回目"],["t2","2回目"],["t3","3回目以降"]];
+  const TIMES_ISHI=[["t1","1回目"],["t2","2回目以降"]];
+  let rMode="trial", rForm="naifuku", rTimes="t1";
+  const numOrNull=id=>{const v=$(id).value;return v===""?null:Number(v);};
+
+  function ishiData(){
+    const total=numOrNull("dtotal")??live.days??90, totalDim=numOrNull("dtotal")===null&&live.days===null;
+    const n=numOrNull("dn")??3, nDim=numOrNull("dn")===null;
+    const k=rTimes==="t1"?1:(numOrNull("dk")??2), kDim=rTimes!=="t1"&&numOrNull("dk")===null;
+    let cur=numOrNull("dcur"), curDim=false;
+    if(cur===null){cur=(n>0&&Number.isInteger(total/n))?total/n:null; curDim=totalDim&&nDim;}
+    return {total,totalDim,n,nDim,k,kDim,cur,curDim};
+  }
+  function ishiView(){
+    const d=ishiData(), two=rTimes==="t2", p=two&&$("donly2").checked;
+    const T=dv(d.total,d.totalDim), N=dv(d.n,d.nDim), K=dv(d.k,d.kDim), C=d.cur===null?"○":dv(d.cur,d.curDim);
+    const rows=[];
+    if(p) rows.push(["キホン0","","調剤基本料（受付回数のみ）","","1",{h:["P"]}]);
+    rows.push(["SYS01","","調剤基本料","","1"],["SYS07","","服薬管理指導料","","1"],doc,
+      ["","内服","薬品名","○ 錠",C,{h:[1]}],SUB("用法（例：分1 夕食後服用）"),
+      ["SYS11","","内服薬調製料","",C],["SYS370","","調剤管理料1","",C],
+      ["SYS395","","医師指示分割 総数","",T,{h:[two?1:2]}],
+      ["SYS061","指示",`医師指示分割 ${K}/${N}回目`,`${K} 回目`,N,{h:[two?2:3]}]);
+    const other="※使用量には他の薬局での分割調剤を含めた回数を入力してください。";
+    const steps=two?[
+      `<b>1回目と同様</b>の入力をします。（今回分の投与日数 ${C}日分、医師指示分割 総数 ${T}日分）`,
+      `1剤ごとに<b>「医師指示分割 @」</b>を入力し、使用量に<b>今回の分割調剤回数（${K}回目）</b>、回数に<b>処方箋に記載されている分割指示回数（${N}回）</b>を入力します。${other}`
+    ]:[
+      `処方回数に<b>今回分の投与日数（${C}日分）</b>を入力します。`,
+      `1剤ごとに<b>「医師指示分割 総数」</b>を入力し、回数に<b>処方箋に記載されている処方の日数（${T}日分）</b>を入力します。`,
+      `最終行に<b>「医師指示分割 @」</b>を入力し、使用量に<b>分割回（${K}）</b>を、回数に<b>処方箋に記載されている分割指示回数（${N}回）</b>を入力します。${other}`
+    ];
+    return `<p class="hl">【${two?"2回目以降":"1回目"}来局時に入力する場合】${two?"<br>※処方日は、1回目来局時に入力した処方日にします。":""}</p>`+
+      (p?`<div class="onept"><b>ワンポイント：</b>医師指示分割がある処方箋の初めての受付が、分割2回目以降（他の薬局で1回目の分割調剤済）の場合は、通常の調剤基本料のマスタとは別に、<b>受付回数カウント用の調剤基本料（基本価0円）のマスタを先頭の行</b>に入力してください。（画面の ★ の行）</div>`:"")+
+      mock(rows)+`<ol class="steps">${steps.map(x=>`<li>${x}</li>`).join("")}</ol>`;
+  }
+
   function renderRece(){
     const mk=(host,items,cur,set)=>{host.innerHTML="";items.forEach(([k,l])=>{
       const b=document.createElement("button");b.type="button";b.textContent=l;
       b.setAttribute("aria-pressed",k===cur);b.onclick=()=>{set(k);renderRece();};host.appendChild(b);});};
-    mk($("segForm"),Object.entries(RECE).map(([k,v])=>[k,v.label]),rForm,k=>rForm=k);
-    mk($("segTimes"),TIMES,rTimes,k=>rTimes=k);
-    const later=rTimes!=="t1"; /* 分割調剤済日数・調剤管理料は2回目以降のみ表示 */
-    $("noteDays").hidden=!later; $("noteKanri").hidden=!later;
-    const d=RECE[rForm], t=d[rTimes];
-    const label=TIMES.find(x=>x[0]===rTimes)[1];
+    const ishi=rMode==="ishi";
+    const times=ishi?TIMES_ISHI:TIMES_TRIAL;
+    if(!times.some(x=>x[0]===rTimes)) rTimes="t1";
+    mk($("segMode"),MODES,rMode,k=>rMode=k);
+    mk($("segForm"),Object.entries(TRIAL).map(([k,v])=>[k,v.label]),rForm,k=>rForm=k);
+    mk($("segTimes"),times,rTimes,k=>rTimes=k);
+    $("segForm").hidden=ishi;
+    $("rtitle").textContent="レセコン入力方法（"+(ishi?"医師指示分割":"後発医薬品お試し")+"）";
+    $("linkhint").innerHTML=ishi
+      ?"処方日数を入力済みの場合は「処方日数（総数）」に自動で反映されます。ここで入力した数値は、下の画面イメージと手順に反映されます。"
+      :"計算表の入力・結果が、手順内の日数（<b>今回分の投与日数</b>・<b>前回までの投与日数</b>）と画面イメージに自動で反映されます。";
+    $("ishiParams").hidden=!ishi;
+    $("dkFld").hidden=!(ishi&&rTimes!=="t1");
+    $("donly2Wrap").hidden=!(ishi&&rTimes==="t2");
+    $("noteDays").hidden=ishi; $("noteKanri").hidden=ishi||rTimes==="t1"; $("noteChu").hidden=ishi;
+    $("srcline").textContent=ishi
+      ?"出典：レセコン操作マニュアル（第2章 窓口業務／医師指示分割 手順・ONE Point）"
+      :"出典：ウィーメックス株式会社 ナレッジ No.36621「分割調剤（後発）の処方箋を入力したい」（更新 2023/09/05）";
+    if(ishi){ $("receBody").innerHTML=ishiView(); return; }
+    const t=TRIAL[rForm][rTimes];
+    const label=TIMES_TRIAL.find(x=>x[0]===rTimes)[1];
     $("receBody").innerHTML=
-      (d.ex?`<div class="ex">${d.ex}</div>`:"")+
       `<p class="hl">【${label}来局時に入力する場合】${t.note?"<br>※"+t.note:""}</p>`+
+      mock(t.rows())+
       `<ol class="steps">${t.steps.map(x=>`<li>${typeof x==="function"?x():x}</li>`).join("")}</ol>`+
       (t.steps.some(x=>typeof x==="function")&&(live.give2!==null||live.give3!==null)?`<p class="src">※上の日数は、この計算表の入力・結果を反映しています。</p>`:"");
   }
+  ["dtotal","dn","dk","dcur","donly2"].forEach(id=>$(id).addEventListener("input",renderRece));
+  $("donly2").addEventListener("change",renderRece);
 
   function calc(){
     const presc=parse($("presc").value), visit=parse($("visit").value);
@@ -345,7 +464,7 @@ input:focus{outline:2px solid var(--pri);border-color:var(--pri)}
       if(give3!==null) $("give3").textContent=give3;
     }
     $("given2").placeholder=give!==null?String(give):"";
-    live.give2=given2!==null?given2:give; live.done=visit&&days!==null?done:null;
+    live.days=days; live.give2=given2!==null?given2:give; live.done=visit&&days!==null?done:null;
     live.give3=give3; live.prev3=prev3; live.prevText=prev3!==null?`${prev3}日分＝${done}+${given2}`:"";
     renderRece();
     $("msg2").className="msg"+(info?" info":"");
@@ -357,7 +476,7 @@ input:focus{outline:2px solid var(--pri);border-color:var(--pri)}
 
   ["presc","days","done","visit","visit2","given2","visit3"].forEach(id=>$(id).addEventListener("input",calc));
   $("reset").onclick=()=>{
-    ["presc","days","done","visit","visit2","given2","visit3"].forEach(id=>$(id).value="");
+    ["presc","days","done","visit","visit2","given2","visit3","dtotal","dn","dk","dcur"].forEach(id=>$(id).value=""); $("donly2").checked=false;
     calc();
   };
   calc();
